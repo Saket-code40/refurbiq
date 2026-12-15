@@ -11,16 +11,14 @@ env/
 # Streamlit
 .streamlit/secrets.toml
 
-# Trained model weights (~256 MB) — regenerate with
-# research/scripts/finetune_bert.py instead of storing in git
-models/
+# Trained model weights are stored in Git LFS (*.safetensors).
+# Regenerate with research/scripts/finetune_bert.py if needed.
 
 # OS / editor
 .DS_Store
 .idea/
 .vscode/
-# Large real-review parquet (25 MB; re-downloadable from HF)
-research/data/real/amazon_train.parquet
+# Real-review parquet is stored in Git LFS (also re-downloadable from HF).
 
 # Frontend build artefacts and local env
 frontend/node_modules/
