@@ -6,7 +6,7 @@ V0.1 combines two deliberately simple pieces:
    (``ABSAEngine.extract_aspects``) — easy to swap for a fine-tuned
    aspect-extraction model later.
 2. Whole-review sentiment classification with a BERT-family model from
-   Hugging Face. A local fine-tuned checkpoint in ``models/bert_model/``
+   Hugging Face. A local fine-tuned checkpoint in ``models/finetuned_distilbert/``
    is preferred when present.
 
 Honesty note: this is not full joint ABSA — sentiment is scored on the
@@ -89,7 +89,7 @@ NEGATIVE_LABELS = {"negative", "label_0", "1 star", "2 stars", "neg"}
 LOCAL_MODEL_DIR = os.path.join(
     os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
     "models",
-    "bert_model",
+    "finetuned_distilbert",
 )
 DEFAULT_MODEL = "nlptown/bert-base-multilingual-uncased-sentiment"
 FALLBACK_MODEL = "cardiffnlp/twitter-roberta-base-sentiment-latest"
