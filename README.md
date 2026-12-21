@@ -163,81 +163,83 @@ Confidence levels:
 
 ---
 
-## 9. Website Frontend (`frontend/`)
+## 9. Website Frontend (`frontend/`) — static site
 
-A React + Vite + Tailwind single-page site presents the project: home with
-stat cards, a five-step "How it works" section, the Streamlit app embedded in
-an iframe, interactive result charts (Recharts), and methodology &
-limitations. Every number on the site is exported from the project's computed
-outputs — nothing is typed by hand.
+A dark-themed React 18 + Vite + Tailwind **static site** that answers
+"Where should I buy this refurbished product?" for Indian buyers. No server,
+no Streamlit, no iframe; no PyTorch/Transformers at deploy time. Five pages:
+Home (product search), Product verdict (inspection report per platform),
+Compare (up to 3 platforms × 13 aspects), Analyze a review (Gemini API with
+an in-browser TF-IDF + LR fallback), and How it works (pipeline, model
+comparison, limitations). Every number is exported from the project's computed
+outputs — nothing is typed by hand. Platform entries are badged **Real
+reviews** or **Demo data** and never mixed in one ranking.
 
 ### Local development
 
 ```bash
-# 1. Export the latest numbers into frontend/public/data/*.json
-python frontend/scripts/export_data.py
+# 1. Export the latest data into frontend/public/data/*.json
+.venv/bin/python3 frontend/scripts/export_data.py
 
-# 2. Run the Streamlit app (the Live demo tab iframes it)
-streamlit run app.py
-
-# 3. In another terminal, run the frontend dev server
+# 2. Run the frontend dev server (node/npm live in ~/.local/node/bin here)
 cd refurbiq/frontend
 npm install          # first time only
-cp .env.example .env # points VITE_STREAMLIT_URL at http://localhost:8501
+cp .env.example .env # then set GEMINI_API_KEY for the Analyze page (optional)
 npm run dev          # opens http://localhost:5173
 ```
 
-### Build
+The Analyze page calls a small serverless function (`frontend/api/analyze.js`)
+that holds the Gemini key server-side; during `npm run dev` a Vite plugin
+shims the same handler at `/api/analyze`. Without a key (or on any error) it
+falls back to the local TF-IDF + LR model, which runs entirely in the browser.
+
+### Re-exporting data and redeploying
+
+Whenever the research outputs change, re-run the export and rebuild:
 
 ```bash
-cd refurbiq/frontend
-npm run build        # output in frontend/dist/
-npm run preview      # serve the production build locally
+.venv/bin/python3 frontend/scripts/export_data.py   # prints a size table
+cd refurbiq/frontend && npm run build               # output in frontend/dist/
 ```
+
+The script fails loudly if the combined JSON exceeds the 500 KB budget.
+Keep the deployed site under 5 MB total and the initial JS under 200 KB
+gzipped; `npm run build` prints both numbers.
 
 ### Deployment
 
-**Streamlit app — Streamlit Community Cloud**
+**Vercel (recommended)** — import the repo, set *Root Directory* to
+`frontend`, framework preset *Vite*, build command `npm run build`, output
+directory `dist`. Add environment variable `GEMINI_API_KEY` (project →
+Settings → Environment Variables). The `api/` folder is picked up
+automatically, and `vercel.json` rewrites all non-API routes to the SPA.
 
-1. Push this repo to GitHub (done: `Saket-code40/refurbiq`).
-2. Go to https://share.streamlit.io → *New app* → pick the repo, branch
-   `main`, main file `app.py`.
-3. Python version: 3.11 (or 3.12); requirements file: `requirements.txt`.
-4. Deploy. When it is live, note the URL
-   (`https://<account>-refurbiq.streamlit.app`).
+**Netlify** — same build settings; add a `GEMINI_API_KEY` env var and either
+move `api/analyze.js` into `netlify/functions/` with a handler export or keep
+the local-fallback analyzer only. SPA redirects: `_redirects` with
+`/* /index.html 200`.
 
-**Frontend — Vercel / Netlify / GitHub Pages**
+**GitHub Pages / any static host** — works without the API: the Analyze page
+falls back to the in-browser model. Publish `frontend/dist/`.
 
-- Vercel: import the repo, set *Root Directory* to `frontend`, framework
-  preset *Vite*, build command `npm run build`, output directory `dist`.
-  Add environment variable `VITE_STREAMLIT_URL` = your Streamlit Cloud URL.
-- Netlify: same settings under *Build settings*; add the same env var.
-- GitHub Pages: `npm run build` and publish `frontend/dist/`
-  (`base: "./"` keeps relative asset paths working).
+### Legacy Streamlit app
 
-The env var is baked in at build time, so redeploy the frontend whenever the
-Streamlit URL changes.
-
-### If the iframe is blocked
-
-- Streamlit Cloud does not send `X-Frame-Options` by default, so embedding
-  works. If you self-host Streamlit behind a proxy that does send it, remove
-  or relax that header for your frontend origin.
-- Verify the plain URL loads first: open the Streamlit URL in its own tab.
-  Free Streamlit Cloud instances sleep after inactivity — the first embedded
-  load can take a minute; the site shows a spinner meanwhile.
-- Mixed content: serve both sites over HTTPS.
-- Worst case, the "Open in new tab" fallback link on the Live demo section
-  always works.
+`app.py` and the Streamlit tab UI are kept but marked **legacy** — they are
+not part of the static-site deployment and require the heavy Python/ML stack
+(`requirements.txt`, model weights in `models/`). See the `app.py` docstring.
 
 ### Data export
 
 `frontend/scripts/export_data.py` reads the project outputs
-(`research/tables/*.csv`, `research/data/*.json`, `research/data/aspect_annotations.csv`,
-`data/raw/reviews.csv`) and writes
-`frontend/public/data/{stats,models,aspect_sentiment,heatmap}.json`. Any value
-it cannot find is written as `"N/A"` rather than invented. Re-run it after any
-retraining or dataset change, then rebuild the frontend.
+(`research/tables/*.csv`, `research/data/*.json`,
+`research/data/real/*`, `data/raw/reviews.csv`,
+`data/processed/absa_results.csv`) and writes minified JSON into
+`frontend/public/data/`: `products.json`, `verdicts/<slug>.json` (demo
+rankings + separate real-review check), `reviews_sample.json`,
+`model_results.json`, and `analyzer.json` (quantized TF-IDF + LR weights,
+~12 KB, plus the 13-aspect keyword map). Any value it cannot find is written
+as `"N/A"` rather than invented. Re-run it after any retraining or dataset
+change, then rebuild the frontend.
 
 ---
 

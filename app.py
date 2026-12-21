@@ -1,5 +1,9 @@
 """RefurbIQ — Refurbished Product Review Intelligence.
 
+LEGACY: this Streamlit dashboard is superseded by the static website in
+frontend/ (dark-themed, serverless, in-browser analyzer). It is kept for
+reference and local experimentation — not deployed with the static site.
+
 Streamlit entry point. All ML logic lives in src/; this file only
 handles UI layout, user input, and visualization.
 
