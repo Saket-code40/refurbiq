@@ -2,30 +2,50 @@
 @tailwind components;
 @tailwind utilities;
 
-html {
-  scroll-behavior: smooth;
+/* Self-hosted fonts: two WOFF2 files, Latin subset, variable weight axis */
+@font-face {
+  font-family: "Bricolage Grotesque Variable";
+  src: url("./assets/fonts/bricolage-grotesque.woff2") format("woff2");
+  font-weight: 200 800;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6,
+    U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122,
+    U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "Instrument Sans Variable";
+  src: url("./assets/fonts/instrument-sans.woff2") format("woff2");
+  font-weight: 400 700;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6,
+    U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122,
+    U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
 body {
-  @apply bg-pale text-ink font-sans antialiased;
+  @apply bg-base text-body font-sans antialiased;
 }
 
-/* Sticky navbar + provenance banner height compensation for anchor jumps */
-section[id] {
-  scroll-margin-top: 7rem;
+/* Respect reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }
 
 @layer components {
-  .card {
-    @apply bg-white rounded-2xl shadow-card;
+  .panel {
+    @apply bg-panel rounded-xl border border-white/5;
   }
-  .btn-primary {
-    @apply inline-block bg-teal text-white font-semibold rounded-xl px-6 py-3
-      hover:bg-navy transition-colors focus:outline-none focus-visible:ring-2
-      focus-visible:ring-navy focus-visible:ring-offset-2;
+  .badge-demo {
+    @apply inline-flex items-center gap-1 text-xs font-medium px-2 py-0.5 rounded-full bg-accent/10 text-accent border border-accent/20;
   }
-  .chip {
-    @apply inline-block bg-pale text-navy border border-navy/20 rounded-full
-      px-4 py-1.5 text-sm font-medium;
+  .badge-real {
+    @apply inline-flex items-center gap-1 text-xs font-medium px-2 py-0.5 rounded-full bg-pos/10 text-pos border border-pos/20;
   }
 }

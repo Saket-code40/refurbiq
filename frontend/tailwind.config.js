@@ -4,26 +4,27 @@ export default {
   theme: {
     extend: {
       colors: {
-        navy: "#1F3864",
-        teal: "#1F6F78",
-        crimson: "#B03A5B",
-        ink: "#26323F",
-        pale: "#E6EFF4",
+        base: "#131A2A",
+        panel: "#1C2538",
+        body: "#E8ECF4",
+        muted: "#95A0B8",
+        accent: "#7CC4FF",
+        pos: "#4ADE80",
+        warn: "#FBBF24",
+        neg: "#F87171",
       },
       fontFamily: {
-        serif: ["Georgia", "Cambria", '"Times New Roman"', "Times", "serif"],
-        sans: [
-          "-apple-system",
-          "BlinkMacSystemFont",
-          '"Segoe UI"',
-          "Roboto",
-          '"Helvetica Neue"',
-          "Arial",
-          "sans-serif",
-        ],
+        heading: ['"Bricolage Grotesque Variable"', "sans-serif"],
+        sans: ['"Instrument Sans Variable"', "sans-serif"],
       },
-      boxShadow: {
-        card: "0 4px 16px rgba(31, 56, 100, 0.08)",
+      animation: {
+        "fade-up": "fadeUp 0.4s ease-out both",
+      },
+      keyframes: {
+        fadeUp: {
+          from: { opacity: "0", transform: "translateY(12px)" },
+          to: { opacity: "1", transform: "translateY(0)" },
+        },
       },
     },
   },
