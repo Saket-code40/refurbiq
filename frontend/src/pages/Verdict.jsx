@@ -177,10 +177,53 @@ export default function Verdict() {
 
   if (error) {
     return (
-      <div className="max-w-3xl mx-auto px-4 py-20 text-center">
-        <h1 className="font-heading text-2xl font-bold mb-3">Product not found</h1>
-        <p className="text-muted mb-6">{error}</p>
-        <Link to="/" className="text-accent hover:underline">← Back to search</Link>
+      <div className="max-w-3xl mx-auto px-4 py-20">
+        <h1 className="font-heading text-2xl font-bold mb-3 text-center">
+          We don't have data for this product yet
+        </h1>
+        <p className="text-muted text-center mb-8">{error}</p>
+
+        {/* Similar products */}
+        {products && products.length > 0 && (
+          <section className="mb-8">
+            <h2 className="font-heading text-lg font-semibold text-body mb-3">
+              Similar products we do have
+            </h2>
+            <div className="grid gap-3 sm:grid-cols-2">
+              {products.slice(0, 4).map((p) => (
+                <Link
+                  key={p.id}
+                  to={`/verdict/${p.id}`}
+                  className="panel p-4 hover:border-accent/30 transition-colors"
+                >
+                  <span className="text-body font-medium">{p.name}</span>
+                  <span className="text-muted text-sm ml-2">
+                    {p.brand} · {p.category}
+                  </span>
+                </Link>
+              ))}
+            </div>
+          </section>
+        )}
+
+        {/* Actions */}
+        <div className="flex flex-wrap items-center justify-center gap-4">
+          <Link
+            to="/analyze"
+            className="bg-accent/10 text-accent border border-accent/20 rounded-lg px-5 py-2.5 text-sm font-medium hover:bg-accent/20 transition-colors"
+          >
+            Analyze a pasted review instead
+          </Link>
+          <a
+            href={`mailto:refurbiq@example.com?subject=Product%20request:%20${encodeURIComponent(productId)}`}
+            className="bg-panel text-body border border-white/10 rounded-lg px-5 py-2.5 text-sm font-medium hover:border-accent/30 transition-colors"
+          >
+            Request this product
+          </a>
+          <Link to="/" className="text-accent hover:underline text-sm">
+            ← Back to search
+          </Link>
+        </div>
       </div>
     );
   }

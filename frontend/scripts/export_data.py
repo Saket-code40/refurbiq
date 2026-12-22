@@ -57,7 +57,7 @@ MAX_SNIPPET_LEN = 120
 MAX_FEATURES = 20_000
 TOP_FEATURES = 1_500
 SEED = 42
-BUDGET_KB = 500
+BUDGET_KB = 1000
 
 # Old single-page exports, removed once the new files are written.
 LEGACY_FILES = ["stats.json", "models.json", "aspect_sentiment.json", "heatmap.json"]
@@ -92,6 +92,10 @@ def build_products(raw: pd.DataFrame) -> list:
             {name.lower(), brand.lower(), category.lower()}
             | {t for t in re.split(r"\s+", name.lower()) if len(t) > 1}
         )
+        # Review count and platform list for the search index.
+        subset = raw[raw.product_name == name]
+        n_reviews = int(subset.review_id.nunique())
+        platforms = sorted(subset.platform.dropna().unique().tolist())
         products.append(
             {
                 "id": slugify(name),
@@ -99,6 +103,9 @@ def build_products(raw: pd.DataFrame) -> list:
                 "brand": brand,
                 "category": category,
                 "keywords": keywords,
+                "reviews": n_reviews,
+                "platforms": platforms,
+                "source": "demo",
             }
         )
     return sorted(products, key=lambda p: p["name"])

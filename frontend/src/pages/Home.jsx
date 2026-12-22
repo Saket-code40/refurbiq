@@ -1,55 +1,114 @@
-import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { useEffect, useState, useRef, useCallback } from "react";
+import { Link, useNavigate } from "react-router-dom";
 import { loadData } from "../lib/data.js";
+import { fuzzySearch } from "../lib/fuzzy.js";
 
 function SearchBox({ products }) {
   const [query, setQuery] = useState("");
-  const [focused, setFocused] = useState(false);
+  const [results, setResults] = useState([]);
+  const [open, setOpen] = useState(false);
+  const [active, setActive] = useState(-1);
+  const inputRef = useRef(null);
+  const navigate = useNavigate();
 
-  const q = query.trim().toLowerCase();
-  const filtered = q
-    ? products.filter(
-        (p) =>
-          p.keywords.some((kw) => kw.includes(q)) ||
-          p.name.toLowerCase().includes(q) ||
-          p.brand.toLowerCase().includes(q)
-      )
-    : products;
+  useEffect(() => {
+    if (query.trim()) {
+      const matches = fuzzySearch(products, query);
+      setResults(matches);
+      setOpen(true);
+      setActive(matches.length > 0 ? 0 : -1);
+    } else {
+      setResults([]);
+      setOpen(false);
+      setActive(-1);
+    }
+  }, [query, products]);
+
+  const go = useCallback(
+    (id) => {
+      setOpen(false);
+      navigate(`/verdict/${id}`);
+    },
+    [navigate]
+  );
+
+  const onKeyDown = (e) => {
+    if (!open || results.length === 0) return;
+    if (e.key === "ArrowDown") {
+      e.preventDefault();
+      setActive((i) => (i + 1) % results.length);
+    } else if (e.key === "ArrowUp") {
+      e.preventDefault();
+      setActive((i) => (i - 1 + results.length) % results.length);
+    } else if (e.key === "Enter" && active >= 0) {
+      e.preventDefault();
+      go(results[active].id);
+    } else if (e.key === "Escape") {
+      setOpen(false);
+    }
+  };
 
   return (
     <div className="relative">
       <input
+        ref={inputRef}
         type="search"
+        role="combobox"
+        aria-expanded={open}
+        aria-autocomplete="list"
+        aria-controls="search-listbox"
         value={query}
         onChange={(e) => setQuery(e.target.value)}
-        onFocus={() => setFocused(true)}
-        onBlur={() => setTimeout(() => setFocused(false), 150)}
+        onFocus={() => query && setOpen(true)}
+        onBlur={() => setTimeout(() => setOpen(false), 150)}
+        onKeyDown={onKeyDown}
         placeholder="Search a phone, laptop or camera…"
         aria-label="Search products"
         className="w-full bg-panel border border-white/10 rounded-xl px-5 py-4 text-lg text-body placeholder:text-muted/60 focus:outline-none focus:ring-2 focus:ring-accent focus:border-transparent"
       />
-      {focused && filtered.length > 0 && (
-        <ul className="absolute z-20 mt-2 w-full bg-panel border border-white/10 rounded-xl shadow-lg overflow-hidden">
-          {filtered.slice(0, 6).map((p) => (
-            <li key={p.id}>
-              <Link
-                to={`/verdict/${p.id}`}
-                className="block px-5 py-3 hover:bg-accent/10 transition-colors"
+      {open && results.length > 0 && (
+        <ul
+          id="search-listbox"
+          role="listbox"
+          className="absolute z-20 mt-2 w-full bg-panel border border-white/10 rounded-xl shadow-lg overflow-hidden"
+        >
+          {results.map((p, i) => (
+            <li key={p.id} role="option" aria-selected={i === active}>
+              <button
+                type="button"
+                onClick={() => go(p.id)}
+                onMouseEnter={() => setActive(i)}
+                className={`w-full text-left px-5 py-3 transition-colors ${
+                  i === active ? "bg-accent/15" : "hover:bg-accent/10"
+                }`}
               >
                 <span className="text-body font-medium">{p.name}</span>
                 <span className="text-muted text-sm ml-2">
-                  {p.brand} · {p.category}
+                  {p.brand} · {p.category} · {p.reviews} reviews
                 </span>
-              </Link>
+              </button>
             </li>
           ))}
         </ul>
       )}
-      {focused && q && filtered.length === 0 && (
+      {open && query.trim() && results.length === 0 && (
         <div className="absolute z-20 mt-2 w-full bg-panel border border-white/10 rounded-xl shadow-lg px-5 py-4">
-          <p className="text-muted text-sm">No products match "{query}".</p>
+          <p className="text-muted text-sm">
+            No products match "{query}".{" "}
+            <Link to={`/search?q=${encodeURIComponent(query)}`} className="text-accent hover:underline">
+              See all results →
+            </Link>
+          </p>
         </div>
       )}
+      <div className="mt-3 flex items-center gap-3">
+        <Link
+          to="/search"
+          className="text-sm text-accent hover:underline"
+        >
+          Browse all products →
+        </Link>
+      </div>
     </div>
   );
 }
