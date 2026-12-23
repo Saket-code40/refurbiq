@@ -55,6 +55,10 @@ export default defineConfig(({ mode }) => {
 
   return {
     plugins: [react(), devApiShim()],
-    base: "./",
+    // Absolute base: the data files are fetched at runtime by the app, and a
+    // relative base ("../") would resolve them against the current route
+    // (e.g. /verdict/data/x.json) and break on every non-root page.
+    // For a sub-path deploy (GitHub Pages), set base to "/<repo>/".
+    base: "/",
   };
 });

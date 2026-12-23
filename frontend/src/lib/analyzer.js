@@ -4,12 +4,13 @@
  * Used as the fallback when the Gemini API is unavailable.
  */
 
+import { assetUrl } from "./data.js";
+
 let modelData = null;
 
 export async function loadAnalyzer() {
   if (modelData) return modelData;
-  const base = import.meta.env.BASE_URL;
-  const res = await fetch(`${base}data/analyzer.json`);
+  const res = await fetch(assetUrl("data/analyzer.json"));
   if (!res.ok) throw new Error("Failed to load analyzer model");
   modelData = await res.json();
   return modelData;

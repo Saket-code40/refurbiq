@@ -181,7 +181,10 @@ export default function Verdict() {
         <h1 className="font-heading text-2xl font-bold mb-3 text-center">
           We don't have data for this product yet
         </h1>
-        <p className="text-muted text-center mb-8">{error}</p>
+        <p className="text-muted text-center mb-8">
+          We haven't analyzed reviews for this product, so there's no verdict
+          to show.
+        </p>
 
         {/* Similar products */}
         {products && products.length > 0 && (
